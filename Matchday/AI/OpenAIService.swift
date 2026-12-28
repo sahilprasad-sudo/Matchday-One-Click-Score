@@ -12,10 +12,10 @@ struct OpenAIService: ChatModel {
     private let modelName = "gpt-4o-mini"
 
     func invoke(systemPrompt: String, userPrompt: String) async throws -> String {
-        guard let apiKey = EnvLoader.openAIKey, !apiKey.isEmpty else {
+        guard KeysManager.isConfigured(for: .openAI) else {
             throw AIError.missingAPIKey(.openAI)
         }
-        guard let url = URL(string: "https://api.openai.com/v1/chat/completions") else {
+        guard let url = KeysManager.openAIEndpointURL else {
             throw AIError.invalidURL
         }
 
@@ -32,7 +32,9 @@ struct OpenAIService: ChatModel {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        if let token = KeysManager.openAIBearerToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
 
         let (data, response) = try await URLSession.shared.data(for: request)

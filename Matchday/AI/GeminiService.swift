@@ -12,12 +12,10 @@ struct GeminiService: ChatModel {
     private let modelName = "gemini-3.6-flash"
 
     func invoke(systemPrompt: String, userPrompt: String) async throws -> String {
-        guard let apiKey = EnvLoader.googleAPIKey, !apiKey.isEmpty else {
+        guard KeysManager.isConfigured(for: .gemini) else {
             throw AIError.missingAPIKey(.gemini)
         }
-        guard let url = URL(
-            string: "https://generativelanguage.googleapis.com/v1beta/models/\(modelName):generateContent?key=\(apiKey)"
-        ) else {
+        guard let url = KeysManager.geminiEndpointURL(modelName: modelName) else {
             throw AIError.invalidURL
         }
 

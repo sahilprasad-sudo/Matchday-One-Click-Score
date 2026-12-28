@@ -35,15 +35,8 @@ enum FixtureAPIErrors:LocalizedError{
 final class FixtureService{
     static let shared = FixtureService()
     
-    static let defaultAPIKey: String = {
-        if let envKey = EnvLoader.sportAPIKey, !envKey.isEmpty {
-            
-            return envKey
-        }
-
-        return "Invalid API Key"
-    }()
-    private let apiRoot = "https://sportapi.ai/api"
+    static let defaultAPIKey: String = KeysManager.defaultSportAPIKey
+    private let apiRoot = KeysManager.sportAPIRoot
     
     private let session:URLSession
     private var memoryCache:[String:[Fixtures]] = [:]
@@ -67,7 +60,9 @@ final class FixtureService{
         //2.Request m API key header aur JSON accept header lgna
         var request = URLRequest(url:url)
         request.httpMethod = "GET"
-        request.setValue(apiKey, forHTTPHeaderField: "X-Api-Key")
+        if KeysManager.shouldSendSportAPIKeyHeader {
+            request.setValue(apiKey, forHTTPHeaderField: "X-Api-Key")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         
         //3.Ab network call initiate krna h

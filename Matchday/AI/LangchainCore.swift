@@ -28,10 +28,7 @@ enum LLMProvider: String, CaseIterable, Identifiable, Sendable {
     }
 
     var isConfigured: Bool {
-        switch self {
-        case .gemini: return EnvLoader.googleAPIKey != nil
-        case .openAI: return EnvLoader.openAIKey != nil
-        }
+        KeysManager.isConfigured(for: self)
     }
 }
 
